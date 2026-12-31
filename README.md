@@ -79,12 +79,12 @@ Khởi động máy chủ mới, nhập **Demo Student**, giữ mức trễ 600 
 
 | Bước | Thao tác | Kết quả đo trên Edge |
 |---|---|---|
-| [1](evidence/server.png) | Chỉ tại máy chủ, nhập `demo@` | 1 POST, HTTP 422 sau 608,50 ms |
-| [2](evidence/local.png) | Giữ nguyên email, chuyển sang kết hợp | 0 POST, báo lỗi sau 0,10 ms |
-| [3](evidence/valid.png) | Sửa thành `demo@example.org` | 1 POST, HTTP 201 sau 604,00 ms |
-| [4](evidence/browser.png) | Gửi lại với `DEMO@example.org` | 1 POST, HTTP 409 sau 605,40 ms |
+| [1](screenshots/server.png) | Chỉ tại máy chủ, nhập `demo@` | 1 POST, HTTP 422 sau 608,50 ms |
+| [2](screenshots/local.png) | Giữ nguyên email, chuyển sang kết hợp | 0 POST, báo lỗi sau 0,10 ms |
+| [3](screenshots/valid.png) | Sửa thành `demo@example.org` | 1 POST, HTTP 201 sau 604,00 ms |
+| [4](screenshots/browser.png) | Gửi lại với `DEMO@example.org` | 1 POST, HTTP 409 sau 605,40 ms |
 
-![Nhật ký bốn lần đăng ký](evidence/browser.png)
+![Nhật ký bốn lần đăng ký](screenshots/browser.png)
 
 Ở bước 2, em nhận được cùng thông báo lỗi sớm hơn **608,40 ms**. Đến bước 4, trình duyệt vẫn gửi yêu cầu vì chỉ máy chủ có danh sách email đã đăng ký.
 
@@ -100,7 +100,7 @@ Bấm **Đo cả 5 mức trễ**. Nút này dùng riêng mẫu `Demo Student` v�
 | 1000 | 1004,50 | 0,00 | 1004,50 |
 | 2000 | 2004,30 | 0,00 | 2004,30 |
 
-![Kết quả khi đo tự động trên localhost](evidence/comparison.png)
+![Kết quả khi đo tự động trên localhost](screenshots/comparison.png)
 
 Năm lần thử sai tạo 5 POST ở chế độ chỉ dùng máy chủ và 0 POST ở chế độ kết hợp. Khi đặt trễ bằng 0, em vẫn phải chờ 7,30 ms để gửi, xử lý và nhận phản hồi. Các số 0,00 ms ở cột kết hợp xuất hiện khi phép đo quá ngắn so với độ phân giải đồng hồ trình duyệt.
 
