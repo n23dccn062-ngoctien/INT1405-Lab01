@@ -1,73 +1,125 @@
-# Lab 01 · Giảm độ trễ khi kiểm tra biểu mẫu đăng ký
+# Lab 01 · Client-Server Form-Validation Split Layout
 
-**Khoa Công nghệ Thông tin 2, Học viện Công nghệ Bưu chính Viễn thông - Phân viện Thành phố Hồ Chí Minh**  
-Học phần INT1405 Hệ thống Phân tán · Nhóm 2 · Bài tập chuyên cần chương 1  
-Sinh viên **Trần Ngọc Tiến** · **N23DCCN062** · n23dccn062@student.ptithcm.edu.vn
+| Thông tin | Nội dung |
+|---|---|
+| Trường | Học viện Công nghệ Bưu chính Viễn thông - Phân viện Thành phố Hồ Chí Minh |
+| Khoa | Công nghệ Thông tin 2 |
+| Học phần | INT1405 Hệ thống Phân tán · Nhóm 2 |
+| Sinh viên | Trần Ngọc Tiến · N23DCCN062 · D23CQCNPM01-N |
+| Email | n23dccn062@student.ptithcm.edu.vn |
 
-## Đề bài
+**[Bài trả lời 4 câu hỏi cuối Lecture 01 (PDF)](Cau_hoi_Lecture01.pdf)**
 
-Lecture 01, trang 21, *Practical Lab: Architecting Latency Hiding*. Thiết kế và hiện thực cách phân chia xử lý giữa trình duyệt và máy chủ để che giấu độ trễ WAN.
+## 1. Đề bài chương 1
 
-1. Xây dựng biểu mẫu đăng ký kiểm tra ở máy chủ. Quan sát thời gian chờ một vòng yêu cầu–phản hồi khi gửi dữ liệu sai.
-2. Chuyển mã JavaScript kiểm tra định dạng xuống trình duyệt để báo lỗi trước khi truyền.
-3. Đo chênh lệch hiệu năng giữa hai cách. Xác định giả định sai nào trong tám giả định của Peter Deutsch được giải pháp này giảm ảnh hưởng.
+Lecture 01 – Overview, trang 21, *Architecting Latency Hiding*. Thiết kế và cài đặt biểu mẫu đăng ký theo kiến trúc client–server. Chuyển bước kiểm tra định dạng xuống trình duyệt để che giấu độ trễ WAN và cho người dùng thao tác trên một giao diện thống nhất (*The Illusion of One*).
 
-## Cài đặt và chạy
+1. Để máy chủ kiểm tra biểu mẫu và quan sát thời gian chờ một lượt đi về khi nhập sai.
+2. Dùng JavaScript để kiểm tra định dạng ngay tại client trước khi truyền dữ liệu.
+3. Đo và so sánh kết quả, chỉ ra giả định sai nào trong tám giả định của Peter Deutsch được giảm ảnh hưởng nhờ kiểm tra cục bộ.
 
-Trên MacBook, cài Node.js 22 hoặc 24 từ [trang tải Node.js](https://nodejs.org/en/download), rồi mở Terminal. Em dùng các lệnh sau để lấy mã nguồn và chạy máy chủ. Chương trình dùng thư viện chuẩn của Node.js.
+Bài gồm sơ đồ kiến trúc, cách phân chia công việc giữa hai phía và kết quả đo giải thích vì sao có thể giảm thời gian chờ.
+
+## 2. Cài đặt và chạy
+
+Cài [Python 3](https://www.python.org/downloads/) phiên bản 3.10 trở lên. Em dùng thư viện chuẩn của Python nên có thể chạy trực tiếp sau khi tải mã nguồn. Nếu tải bằng **Code → Download ZIP**, giải nén và mở Terminal trong thư mục chứa `app.py`. Nếu dùng Git, chạy hai lệnh sau.
 
 ```sh
-node --version
 git clone https://github.com/n23dccn062-ngoctien/INT1405-Lab01.git
 cd INT1405-Lab01
-node server.mjs
 ```
 
-Mở http://127.0.0.1:3000 trong trình duyệt. Chương trình chỉ dùng thư viện chuẩn của Node.js. Dừng bằng Ctrl+C. Danh sách email nằm trong bộ nhớ và được xóa khi khởi động lại server.
+| Thao tác | macOS / Linux | Windows |
+|---|---|---|
+| Khởi động | `python3 app.py` | `py app.py` |
+| Chạy kiểm thử API | `python3 -m unittest -v` | `py -m unittest -v` |
 
-## Kiến trúc và giao diện HTTP
+Mở [http://127.0.0.1:3000](http://127.0.0.1:3000) trên trình duyệt. Giữ cửa sổ Terminal mở trong khi thử. Nhấn Ctrl+C để dừng. Các email đã đăng ký chỉ lưu trong bộ nhớ của tiến trình, khởi động lại sẽ xóa danh sách này.
+
+## 3. Cách em chia phần xử lý
 
 ```mermaid
 flowchart TD
-    A[Trình duyệt tải HTML và JavaScript] --> B{Chế độ kiểm tra}
-    B -->|Chỉ tại máy chủ| D[POST /api/register]
-    B -->|Kiểm tra cục bộ| C{Tên và email hợp lệ?}
-    C -->|Sai| E[Hiển thị lỗi ngay]
+    A[Nhập họ tên và email] --> B{Chế độ}
+    B -->|Chỉ máy chủ| D[POST /api/register]
+    B -->|Kết hợp| C{Đúng định dạng?}
+    C -->|Sai| E[Hiện lỗi ngay trên biểu mẫu]
     C -->|Đúng| D
-    D --> F[Máy chủ mô phỏng độ trễ 600 ms]
-    F --> G[Phân tích JSON và kiểm tra lại dữ liệu]
-    G --> H{Hợp lệ và email mới?}
-    H -->|Có| I[Lưu email và trả 201]
-    H -->|Không| J[Trả lỗi cho trình duyệt]
+    D --> F[Python đọc JSON và kiểm tra mức trễ]
+    F -->|Yêu cầu hợp lệ| G[Chờ một lượt trễ mô phỏng]
+    F -->|Yêu cầu hỏng| H[Trả lỗi HTTP]
+    G --> I{Tên và email hợp lệ?}
+    I -->|Sai| J[422]
+    I -->|Đúng| K{Email đã đăng ký?}
+    K -->|Có| L[409]
+    K -->|Chưa| M[Lưu email và trả 201]
 ```
 
-Trình duyệt tải biểu mẫu qua `GET /`. Trong chế độ kiểm tra cục bộ, `public/app.mjs` gọi quy tắc chung trong `public/rules.mjs`. Tên sau khi bỏ khoảng trắng hai đầu phải dài 2–80 ký tự. Email tối đa 254 ký tự, có một dấu @, phần miền có dấu chấm và không chứa khoảng trắng. Đây là kiểm tra định dạng cơ bản.
+Em dùng chung một form cho hai chế độ. Thuộc tính `novalidate` cho phép thử gửi `demo@` đến máy chủ ngay cả khi trình duyệt nhận ra email sai. Ở chế độ kết hợp, [app.js](public/app.js) kiểm tra trước khi gọi `fetch`. Nếu phát hiện lỗi, trình duyệt báo ngay dưới nút gửi.
 
-Khi cần gửi, client gọi `POST /api/register` với `Content-Type: application/json` và đối tượng như `{"name":"Demo Student","email":"demo@example.org"}`. Máy chủ kiểm tra lại toàn bộ dữ liệu trước khi thay đổi trạng thái. Chỉ máy chủ biết email nào đã đăng ký. Email được so sánh sau khi chuyển về chữ thường. Phản hồi là JSON có trường `message`. Mã 201 báo thành công, 400 báo JSON sai cú pháp, 413 báo thân yêu cầu vượt 8 KiB, 415 báo sai loại nội dung, 422 báo dữ liệu không hợp lệ và 409 báo trùng email.
+[Máy chủ Python](app.py) luôn kiểm tra lại dữ liệu vì người gửi có thể gọi API trực tiếp. Một email đúng định dạng vẫn có thể bị trùng. Máy chủ chuyển email về chữ thường và dùng khóa khi kiểm tra và lưu để tránh hai yêu cầu đồng thời cùng đăng ký thành công.
 
-## Thực nghiệm
+### Giao tiếp HTTP
 
-Khởi động server mới, nhập tên **Demo Student**, thực hiện bốn lần gửi theo thứ tự dưới đây. Nhật ký dùng `performance.now()` từ lúc bắt đầu kiểm tra đến khi có kết quả để hiển thị. Số POST chỉ tính yêu cầu đăng ký. Máy chủ thêm 600 ms cho mỗi lần gọi API để mô phỏng chi phí chờ WAN trên localhost.
+`POST /api/register` nhận `application/json`. Ví dụ dữ liệu gửi đi và phản hồi lần đầu với HTTP 201
 
-| Chế độ | Email mẫu | Số POST | Kết quả | Thời gian đo |
-|---|---|---:|---|---:|
-| Chỉ tại máy chủ | demo@ | 1 | 422, sai định dạng | 614,1 ms |
-| Trình duyệt + máy chủ | demo@ | 0 | Báo lỗi tại biểu mẫu | 0,1 ms |
-| Trình duyệt + máy chủ | demo@example.org | 1 | 201, đăng ký thành công | 606,6 ms |
-| Trình duyệt + máy chủ | DEMO@example.org | 1 | 409, trùng email | 606,7 ms |
+```json
+{"name":"Demo Student","email":"demo@example.org","delay_ms":600}
+```
 
-![Nhật ký bốn lần gửi biểu mẫu trên Microsoft Edge](evidence/browser.png)
+```json
+{"message":"Đăng ký thành công."}
+```
 
-Em dùng lại cùng địa chỉ `demo@` để so sánh hai chế độ. Khi kiểm tra ngay trên trình duyệt, biểu mẫu trả lỗi sớm hơn **614,0 ms** trong lần đo này và bỏ được một vòng HTTP đồng bộ. Giả định sai được minh họa trực tiếp là **“Latency is zero”** (độ trễ bằng 0). Người dùng có thể sửa lỗi định dạng ngay khi gửi biểu mẫu. Dữ liệu hợp lệ vẫn cần một vòng HTTP để máy chủ xác nhận đăng ký. Thời gian trên là kết quả của cấu hình mô phỏng và có thể dao động giữa các lần chạy.
+Tên dài 2–80 ký tự sau khi bỏ khoảng trắng hai đầu. Email tối đa 254 ký tự, có một dấu @, tên miền có ít nhất hai phần và không chứa khoảng trắng. Mức trễ nhận các số nguyên 0, 100, 600, 1000 hoặc 2000 ms. Khi thiếu trường này, máy chủ dùng 600 ms.
 
-## Kiểm tra khi bỏ qua JavaScript của trình duyệt
+## 4. Các bước thử trên biểu mẫu
 
-Để kiểm tra phần xử lý của máy chủ, em gửi cùng loại dữ liệu sai thẳng vào API. Trên macOS, giữ Terminal chạy máy chủ và mở một Terminal thứ hai để thử.
+Khởi động máy chủ mới, nhập **Demo Student**, giữ mức trễ 600 ms và thực hiện lần lượt.
+
+| Bước | Thao tác | Kết quả đo trên Edge |
+|---|---|---|
+| [1](evidence/server.png) | Chỉ tại máy chủ, nhập `demo@` | 1 POST, HTTP 422 sau 608,50 ms |
+| [2](evidence/local.png) | Giữ nguyên email, chuyển sang kết hợp | 0 POST, báo lỗi sau 0,10 ms |
+| [3](evidence/valid.png) | Sửa thành `demo@example.org` | 1 POST, HTTP 201 sau 604,00 ms |
+| [4](evidence/browser.png) | Gửi lại với `DEMO@example.org` | 1 POST, HTTP 409 sau 605,40 ms |
+
+![Nhật ký bốn lần đăng ký](evidence/browser.png)
+
+Ở bước 2, em nhận được cùng thông báo lỗi sớm hơn **608,40 ms**. Đến bước 4, trình duyệt vẫn gửi yêu cầu vì chỉ máy chủ có danh sách email đã đăng ký.
+
+## 5. Đo chênh lệch theo độ trễ
+
+Bấm **Đo cả 5 mức trễ**. Nút này dùng riêng mẫu `Demo Student` và `demo@`. Ở mỗi mức, chương trình đo một lần chỉ dùng máy chủ rồi một lần kết hợp. Em lấy hiệu hai lần đọc `performance.now()` từ lúc bắt đầu xử lý đến lúc có thông báo cục bộ hoặc đọc xong JSON. Cột cuối bằng thời gian máy chủ trừ thời gian kết hợp.
+
+| Trễ thêm (ms) | Chỉ máy chủ (ms) | Kết hợp (ms) | Giảm được (ms) |
+|---:|---:|---:|---:|
+| 0 | 7,30 | 0,20 | 7,10 |
+| 100 | 111,90 | 0,10 | 111,80 |
+| 600 | 605,00 | 0,00 | 605,00 |
+| 1000 | 1004,50 | 0,00 | 1004,50 |
+| 2000 | 2004,30 | 0,00 | 2004,30 |
+
+![Kết quả khi đo tự động trên localhost](evidence/comparison.png)
+
+Năm lần thử sai tạo 5 POST ở chế độ chỉ dùng máy chủ và 0 POST ở chế độ kết hợp. Khi đặt trễ bằng 0, em vẫn phải chờ 7,30 ms để gửi, xử lý và nhận phản hồi. Các số 0,00 ms ở cột kết hợp xuất hiện khi phép đo quá ngắn so với độ phân giải đồng hồ trình duyệt.
+
+Giả định sai thể hiện rõ nhất là **Latency is zero**. Nếu em nhập sai ba lần rồi mới nhập đúng, cách thứ nhất cần bốn lượt trao đổi. Cách kết hợp chỉ cần gửi lần cuối nếu cả ba lỗi đều phát hiện được tại trình duyệt. RTT của đường truyền vẫn như cũ, số lượt phải chờ giảm đi. Thí nghiệm dùng `time.sleep` một lần trên localhost để mô phỏng tổng độ trễ đi về. Mỗi mức chỉ đo một cặp nên số liệu minh họa cho lần chạy này.
+
+## 6. Kiểm tra khi bỏ qua biểu mẫu
+
+Trên macOS, mở thêm một Terminal khi máy chủ đang chạy và gửi email sai trực tiếp bằng lệnh sau.
 
 ```sh
-curl -i http://127.0.0.1:3000/api/register \
-  -H 'Content-Type: application/json' \
-  -d '{"name":"Demo","email":"bad"}'
+curl -i http://127.0.0.1:3000/api/register -H 'Content-Type: application/json' -d '{"name":"Demo","email":"bad","delay_ms":0}'
 ```
 
-Máy chủ trả HTTP 422 cùng thông báo “Email sai định dạng.” Nếu gửi tên toàn khoảng trắng với email hợp lệ, máy chủ cũng trả 422. Nếu chỉ gửi ký tự `{`, máy chủ trả 400 vì chưa đọc được dữ liệu JSON. Các trường hợp này kiểm tra được cả khi người gửi bỏ qua hoàn toàn biểu mẫu.
+Máy chủ trả HTTP 422 và `{"message":"Email sai định dạng."}`. Trong [test_lab.py](test_lab.py), em kiểm tra thêm các tình huống sau bằng HTTP trên một cổng riêng.
+
+| Đầu vào | Kết quả |
+|---|---|
+| Tên toàn khoảng trắng, email sai kiểu hoặc tên miền có hai dấu chấm liên tiếp | 422 |
+| JSON hỏng, dữ liệu dạng mảng, mức trễ âm hoặc boolean | 400 |
+| Thân yêu cầu vượt 8 KiB | 413 |
+| Gửi dạng text/plain | 415 |
+| Đăng ký hợp lệ rồi gửi lại với chữ hoa | 201 rồi 409 |

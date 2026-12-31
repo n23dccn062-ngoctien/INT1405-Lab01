@@ -1,0 +1,26 @@
+* { box-sizing: border-box }
+body { margin:0; background:#eff4f2; color:#163734; font:16px/1.5 system-ui,sans-serif }
+main { max-width:1080px; padding:36px 24px; margin:auto }
+header { color:#186c5c; font-size:13px; font-weight:700; letter-spacing:.08em }
+h1 { margin:8px 0 22px; font-size:clamp(28px,4vw,40px) }
+h2 { font-size:21px; margin:0 }
+.columns { display:grid; grid-template-columns: 2fr 3fr; gap:20px }
+section,form { min-width:0; background:white; border:1px solid #d2e1dc; border-radius:16px; padding:24px }
+fieldset { border:0; padding:0; margin:0; min-width:0; display:grid; gap:12px }
+label,th { font-size:14px; font-weight:600 }
+input,select,button { display:block; width:100%; padding:10px; font:16px system-ui; border-radius:7px; border:1px solid #9bb9b1; color:inherit; background:white; margin-top:4px }
+button { background:#116755; color:white; font-weight:600; cursor:pointer }
+button:disabled { opacity:.65; cursor:wait }
+#compare { background:#e5f5ee; color:#125f4f }
+output { display:block; margin-top:12px; font-weight:600; color:#974421 }
+.success,td:last-child { color:#116755; font-weight:700 }
+p { color:#526864; margin:12px 0 }
+.scroll { overflow:auto }
+table { width:100%; border-collapse:collapse; margin-top:16px; font-variant-numeric:tabular-nums }
+td,th { text-align:right; padding:9px 5px; border-bottom:1px solid #dce8e4; white-space:nowrap }
+th:first-child,td:first-child { text-align:left }
+.history { margin-top:20px }
+ol { padding-left:24px; margin-bottom:0 }
+ol:empty::before { content:"Chưa có lần gửi nào."; color:#526864 }
+li { padding:3px }
+@media(max-width:800px) { .columns { grid-template-columns:1fr } main { padding:20px 12px } section,form { padding:16px } }

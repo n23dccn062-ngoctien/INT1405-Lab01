@@ -1,4 +1,4 @@
-name: Lab 01 on macOS
+name: Kiểm tra Lab 01 trên macOS
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -7,7 +7,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: 22
-      - run: bash test/smoke.sh
+          python-version: '3.12'
+      - run: python3 -m unittest -v

@@ -1,4 +1,39 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lab 01 · Đăng ký</title>
-<style>*{box-sizing:border-box}body{background:#edf3f0;color:#173b35;font:16px/1.5 system-ui}main{max-width:830px;margin:30px auto;padding:16px}small{letter-spacing:.12em;font-weight:700}h1{font-size:38px;margin:8px 0}section{background:white;border:1px solid #ccdcd6;padding:20px;border-radius:12px;margin:14px 0}form{display:grid;gap:9px}label{font-weight:600}input,select,button{display:block;width:100%;font:inherit;padding:7px 12px;border:1px solid #98b1a8;border-radius:6px}button{color:white;background:#166351;font-weight:bold}h2{margin:0}li{padding:3px}</style>
-<main><small>INT1405 · LAB 01</small><h1>Đăng ký buổi thực hành</h1><p>So sánh thời gian phản hồi của hai chế độ kiểm tra. Mỗi yêu cầu đăng ký chịu thêm 600 ms trễ mô phỏng.</p>
-<section><form novalidate><label>Chế độ kiểm tra<select id="mode"><option value="server">Chỉ tại máy chủ</option><option value="local">Tại trình duyệt và máy chủ</option></select></label><label>Họ tên<input id="name" autocomplete="name"></label><label>Email<input id="email" type="email" autocomplete="email"></label><button>Gửi đăng ký</button><output aria-live="polite"></output></form></section><section><h2>Nhật ký đo</h2><ol></ol></section></main><script type="module" src="/app.mjs"></script></html>
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lab 01 · Đăng ký thực hành</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header>INT1405 &nbsp; / &nbsp; HỆ THỐNG PHÂN TÁN &nbsp; / &nbsp; LAB 01</header>
+  <h1>Đăng ký buổi thực hành</h1>
+  <div class="columns">
+    <form novalidate>
+      <fieldset>
+        <label>Họ tên<input id="name" autocomplete="name" placeholder="Nhập họ tên"></label>
+        <label>Email<input id="email" type="email" placeholder="ten@example.org"></label>
+        <label>Kiểm tra dữ liệu<select id="mode"><option value="server">Chỉ tại máy chủ</option><option value="local">Trình duyệt và máy chủ</option></select></label>
+        <label>Độ trễ mô phỏng<select id="delay"><option value="0">0 ms</option><option value="100">100 ms</option><option selected value="600">600 ms</option><option value="1000">1.000 ms</option><option value="2000">2.000 ms</option></select></label>
+        <button>Gửi đăng ký</button>
+      </fieldset>
+      <output aria-live="polite"></output>
+    </form>
+    <section>
+      <h2>So sánh thời gian báo lỗi</h2>
+      <p>Thử email <b>demo@</b> ở cả hai chế độ. Mỗi mức trễ được đo một lần cho từng chế độ.</p>
+      <button id="compare">Đo cả 5 mức trễ</button>
+      <div class="scroll"><table>
+        <thead><tr><th>Trễ thêm</th><th>Máy chủ</th><th>Kết hợp</th><th>Giảm được</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p id="summary" role="status">Đơn vị đo là mili giây (ms).</p>
+    </section>
+  </div>
+  <section class="history"><h2>Nhật ký đăng ký</h2><ol></ol></section>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
