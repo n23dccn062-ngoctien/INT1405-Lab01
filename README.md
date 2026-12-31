@@ -1,43 +1,72 @@
-# Lab 01 · Client-Server Form-Validation Split Layout
+# BÀI TẬP 01 – CLIENT-SERVER FORM-VALIDATION SPLIT LAYOUT
 
-| Thông tin | Nội dung |
+## 1. Thông tin chung
+
+| Mục | Thông tin |
 |---|---|
-| Trường | Học viện Công nghệ Bưu chính Viễn thông - Phân viện Thành phố Hồ Chí Minh |
+| Trường | Học viện Công nghệ Bưu chính Viễn thông – Phân viện Thành phố Hồ Chí Minh |
 | Khoa | Công nghệ Thông tin 2 |
-| Học phần | INT1405 Hệ thống Phân tán · Nhóm 2 |
-| Sinh viên | Trần Ngọc Tiến · N23DCCN062 · D23CQCNPM01-N |
-| Email | n23dccn062@student.ptithcm.edu.vn |
-| Giảng viên | Lê Hà Thanh |
+| Học phần | INT1405 – Hệ thống Phân tán (Nhóm 2) |
+| Giảng viên hướng dẫn | Lê Hà Thanh |
+| Họ và tên | Trần Ngọc Tiến |
+| Mã sinh viên | N23DCCN062 |
+| Lớp | D23CQCNPM01-N |
+| Email trường | n23dccn062@student.ptithcm.edu.vn |
 
 **[Bài trả lời 4 câu hỏi cuối Lecture 01 (PDF)](Cau_hoi_Lecture01.pdf)**
 
-## 1. Đề bài chương 1
+## 2. Mô tả bài tập
 
-Lecture 01 – Overview, trang 21, *Architecting Latency Hiding*. Thiết kế và cài đặt biểu mẫu đăng ký theo kiến trúc client–server. Chuyển bước kiểm tra định dạng xuống trình duyệt để che giấu độ trễ WAN và cho người dùng thao tác trên một giao diện thống nhất (*The Illusion of One*).
+### Đề bài gốc
 
-1. Để máy chủ kiểm tra biểu mẫu và quan sát thời gian chờ một lượt đi về khi nhập sai.
-2. Dùng JavaScript để kiểm tra định dạng ngay tại client trước khi truyền dữ liệu.
-3. Đo và so sánh kết quả, chỉ ra giả định sai nào trong tám giả định của Peter Deutsch được giảm ảnh hưởng nhờ kiểm tra cục bộ.
+> Lecture 01 – Overview, trang 21, *Architecting Latency Hiding*
+>
+> Lab Assignment Title: Client-Server Form-Validation Split Layout
+>
+> Architecture & Core Technical Task:
+> Design a client-server split architecture offloading input validation to the client to hide WAN latency.
+>
+> Key Deliverables:
+> - Architecture diagram.
+> - Latency-hiding rationale.
+> - Client/server interface split.
+>
+> 1. Để máy chủ kiểm tra biểu mẫu và quan sát thời gian chờ một lượt đi về khi nhập sai.
+> 2. Dùng JavaScript để kiểm tra định dạng ngay tại client trước khi truyền dữ liệu.
+> 3. Đo và so sánh kết quả, chỉ ra giả định sai nào trong tám giả định của Peter Deutsch được giảm ảnh hưởng nhờ kiểm tra cục bộ.
 
-Bài gồm sơ đồ kiến trúc, cách phân chia công việc giữa hai phía và kết quả đo giải thích vì sao có thể giảm thời gian chờ.
+### Diễn giải và mục tiêu
 
-## 2. Cài đặt và chạy
+Ứng dụng cho người dùng nhập họ tên và email trên một biểu mẫu duy nhất (*The Illusion of One*), đồng thời cung cấp hai chế độ để đối chiếu trực tiếp: chỉ kiểm tra ở máy chủ và kiểm tra kết hợp tại trình duyệt trước khi gửi. Cả hai phía dùng chung bộ quy tắc kiểm tra họ tên và định dạng email để thông báo lỗi hiển thị nhất quán tại cùng một vị trí.
 
-Cài [Python 3](https://www.python.org/downloads/) phiên bản 3.10 trở lên. Em dùng thư viện chuẩn của Python nên có thể chạy trực tiếp sau khi tải mã nguồn. Nếu tải bằng **Code → Download ZIP**, giải nén và mở Terminal trong thư mục chứa `app.py`. Nếu dùng Git, chạy hai lệnh sau.
+1. **Chế độ chỉ máy chủ:** Mọi lần bấm gửi đều tạo một yêu cầu `POST /api/register`, chịu đầy đủ thời gian trễ mô phỏng dù dữ liệu sai định dạng.
+2. **Chế độ kết hợp:** Trình duyệt chạy hàm `validate` trong JavaScript trước khi gọi `fetch`; nếu phát hiện sai định dạng thì báo lỗi ngay và không gửi yêu cầu qua mạng.
+3. **Đo chênh lệch:** Thực hiện 5 cặp đo ở mỗi mức trễ (`0`, `100`, `600`, `1000`, `2000` ms), đếm số POST thực tế và đánh giá ảnh hưởng lên các giả định sai lầm của Peter Deutsch.
 
-```sh
-git clone https://github.com/n23dccn062-ngoctien/INT1405-Lab01.git
-cd INT1405-Lab01
-```
+## 3. Cơ sở lý thuyết
 
-| Thao tác | macOS / Linux | Windows |
-|---|---|---|
-| Khởi động | `python3 app.py` | `py app.py` |
-| Chạy kiểm thử API | `python3 -m unittest -v` | `py -m unittest -v` |
+| Khái niệm | Ý nghĩa trong bài |
+|---|---|
+| Client-Server Architecture | Trình duyệt hiển thị giao diện và gọi API qua HTTP; máy chủ Python xử lý yêu cầu và lưu danh sách email đã đăng ký. |
+| WAN Latency & RTT | Độ trễ khứ hồi qua mạng diện rộng; máy chủ dùng `time.sleep(delay_ms / 1000)` để mô phỏng thời gian chờ một lượt đi về. |
+| Latency Hiding | Che giấu độ trễ bằng cách đẩy bước kiểm tra cú pháp độc lập về phía client để phản hồi tức thì khi nhập sai. |
+| The Illusion of One | Giữ giao diện, thông báo lỗi và quy tắc đồng bộ để người dùng cảm nhận như đang thao tác trên một hệ thống thống nhất. |
+| Authoritative Server Validation | Máy chủ luôn kiểm tra lại toàn bộ dữ liệu và trùng lặp email để ngăn người dùng bỏ qua biểu mẫu hoặc gửi API trực tiếp. |
 
-Mở [http://127.0.0.1:3000](http://127.0.0.1:3000) trên trình duyệt. Giữ cửa sổ Terminal mở trong khi thử. Nhấn Ctrl+C để dừng. Các email đã đăng ký chỉ lưu trong bộ nhớ của tiến trình, khởi động lại sẽ xóa danh sách này.
+### Liên hệ với tám giả định sai lầm của Peter Deutsch
 
-## 3. Cách em chia phần xử lý
+| Giả định | Liên hệ với thí nghiệm |
+|---|---|
+| **Latency is zero** | **Vấn đề chính.** Ở mức trễ 600 ms, kiểm tra cục bộ giúp nhận lỗi sớm hơn trung bình 606,66 ms nhờ tránh một lượt đi về khi nhập sai. |
+| **Bandwidth is infinite** | Chặn được 25 lần gửi sai trong phép đo 5 mức trễ đồng nghĩa tránh truyền 25 thân yêu cầu JSON cùng phần đầu HTTP và phản hồi. |
+| **Transport cost is zero** | Ngay cả khi đặt trễ 0 ms, chế độ chỉ máy chủ vẫn mất trung bình 7,28 ms cho việc đóng gói JSON, giao tiếp HTTP, xử lý và đọc phản hồi. |
+| The network is reliable | Nếu máy chủ tắt hoặc quá thời gian chờ `AbortSignal.timeout(8000)`, client bắt lỗi và hiển thị thông báo thay vì treo giao diện. |
+| The network is secure | Không thể tin dữ liệu từ client; mọi yêu cầu trực tiếp qua `curl` vẫn phải qua bước kiểm tra của máy chủ. |
+| Topology doesn't change / One administrator / Homogeneous | Mô phỏng chạy trên `127.0.0.1` với mức trễ cố định nên chưa phản ánh biến động tuyến đường và phần cứng mạng thực tế. |
+
+## 4. Thiết kế kiến trúc hệ thống
+
+### Sơ đồ kiến trúc
 
 ```mermaid
 flowchart TD
@@ -56,48 +85,118 @@ flowchart TD
     K -->|Chưa| M[Lưu email và trả 201]
 ```
 
-Em dùng chung một form cho hai chế độ. Thuộc tính `novalidate` cho phép thử gửi `demo@` đến máy chủ ngay cả khi trình duyệt nhận ra email sai. Ở chế độ kết hợp, [app.js](public/app.js) kiểm tra trước khi gọi `fetch`. Nếu phát hiện lỗi, trình duyệt báo ngay dưới nút gửi.
+### Trình tự hai chế độ
 
-[Máy chủ Python](app.py) luôn kiểm tra lại dữ liệu vì người gửi có thể gọi API trực tiếp. Một email đúng định dạng vẫn có thể bị trùng. Máy chủ chuyển email về chữ thường và dùng khóa khi kiểm tra và lưu để tránh hai yêu cầu đồng thời cùng đăng ký thành công.
+```mermaid
+sequenceDiagram
+    actor U as Người dùng
+    participant C as Trình duyệt (app.js)
+    participant S as Máy chủ (app.py)
+    U->>C: Nhập demo@ và bấm Gửi
+    alt Chế độ Chỉ máy chủ
+        C->>S: POST /api/register
+        S->>S: Chờ delay_ms và kiểm tra định dạng
+        S-->>C: HTTP 422 (Email sai định dạng)
+        C-->>U: Hiển thị lỗi sau hơn 600 ms
+    else Chế độ Kết hợp
+        C->>C: validate(data) phát hiện sai định dạng
+        C-->>U: Hiển thị lỗi ngay (0 POST, khoảng 0,02 ms)
+    end
+```
 
-### Giao tiếp HTTP
+| Thành phần | Mã nguồn | Trách nhiệm |
+|---|---|---|
+| Giao diện biểu mẫu | `public/index.html`, `public/style.css` | Một form dùng thuộc tính `novalidate` cho cả hai chế độ, bảng đo 5 mức trễ và nhật ký thao tác. |
+| Client logic & đo | `public/app.js` | Hàm `validate` kiểm tra tên (2–80 ký tự) và email (tối đa 254, chuẩn Unicode), `measure` đếm POST và đo bằng `performance.now()`. |
+| Máy chủ HTTP & kiểm tra | `app.py` (`RegistrationServer`, `Handler`) | Phục vụ tệp tĩnh, nhận `POST /api/register`, kiểm tra Content-Type/kích thước/JSON, giả lập độ trễ, kiểm tra dữ liệu và khóa `Lock` khi kiểm tra trùng email. |
+| Bộ kiểm thử | `test_lab.py` | Kiểm thử tự động 9 tình huống HTTP từ sai định dạng, vượt giới hạn đến đăng ký đồng thời. |
 
-`POST /api/register` nhận `application/json`. Ví dụ dữ liệu gửi đi và phản hồi lần đầu với HTTP 201
+## 5. Thiết kế giao tiếp HTTP
+
+Endpoint `POST /api/register` nhận đối tượng JSON UTF-8 tối đa `8192` byte (`Content-Type: application/json`). Hai trường `name` và `email` bắt buộc có kiểu chuỗi; `delay_ms` là số nguyên thuộc `{0, 100, 600, 1000, 2000}` (mặc định `600` nếu thiếu). Phản hồi JSON luôn chứa trường `message`.
+
+Ví dụ yêu cầu hợp lệ:
 
 ```json
 {"name":"Demo Student","email":"demo@example.org","delay_ms":600}
 ```
 
+Phản hồi thành công (HTTP `201`):
+
 ```json
 {"message":"Đăng ký thành công."}
 ```
 
-Hai trường `name` và `email` đều bắt buộc và có kiểu chuỗi. Hai phía đếm theo điểm mã Unicode, nên một chữ có dấu viết bằng nhiều điểm mã có thể chiếm nhiều vị trí. Họ tên dài 2–80 sau khi bỏ khoảng trắng hai đầu theo quy tắc `str.strip()` của Python. Email dài tối đa 254, không chứa khoảng trắng, có đúng một dấu @ và phần miền có ít nhất một dấu chấm. Các phần phân cách bằng dấu chấm phải khác rỗng. Đây là kiểm tra sơ bộ. Địa chỉ có thể qua bước này dù hộp thư không tồn tại hoặc tên miền sai quy tắc DNS.
+Phản hồi khi sai định dạng (HTTP `422`):
 
-Máy chủ nhận một đối tượng JSON UTF-8 tối đa 8192 byte. Phản hồi JSON luôn có trường `message`. Mức trễ nhận các số nguyên 0, 100, 600, 1000 hoặc 2000 ms. Khi thiếu trường này, máy chủ dùng 600 ms.
+```json
+{"message":"Email sai định dạng."}
+```
 
-## 4. Các bước thử trên biểu mẫu
+Khi tên dài hơn 80 hoặc ngắn hơn 2 ký tự (sau `strip()`), email dài quá 254 ký tự hoặc có khoảng trắng/hai dấu chấm liên tiếp, máy chủ trả `422`. Nếu gửi trùng email (không phân biệt hoa thường), máy chủ trả `409`. Yêu cầu vượt `8192` byte trả `413`; sai `Content-Type` trả `415`; JSON hỏng hoặc `delay_ms` sai kiểu trả `400`.
 
-Khởi động máy chủ mới, nhập **Demo Student**, giữ mức trễ 600 ms và thực hiện lần lượt.
+## 6. Công nghệ sử dụng
 
-| Bước | Thao tác | Kết quả đo trên Edge |
+- **HTML / CSS / JavaScript thuần:** Giao diện biểu mẫu, Fetch API, `AbortSignal.timeout(8000)` và `performance.now()`.
+- **Python 3.10+ (thư viện chuẩn):** `http.server.ThreadingHTTPServer`, `json`, `re`, `threading.Lock`, `http.client`, `unittest`.
+- **GitHub Actions:** Kiểm thử tự động trên macOS qua `.github/workflows/macos.yml`.
+
+## 7. Cấu trúc thư mục
+
+```text
+INT1405-Lab01/
+├── app.py                   # Máy chủ HTTP, kiểm tra dữ liệu và khóa đồng thời
+├── test_lab.py              # 9 bài kiểm thử HTTP API
+├── public/
+│   ├── index.html           # Giao diện biểu mẫu và bảng đo 5 mức trễ
+│   ├── style.css            # Định dạng giao diện
+│   └── app.js               # Kiểm tra tại client, đếm POST và đo thời gian
+├── results/
+│   └── unit_tests.txt       # Nhật ký chạy 9 kiểm thử trên Python 3.12.7
+├── screenshots/             # 5 ảnh chụp màn hình quá trình thực nghiệm
+├── Cau_hoi_Lecture01.pdf    # Bài trả lời 4 câu hỏi cuối Lecture 01
+├── .github/workflows/macos.yml
+└── README.md
+```
+
+## 8. Hướng dẫn cài đặt
+
+Cài đặt [Python 3.10 trở lên](https://www.python.org/downloads/). Chương trình chỉ dùng thư viện chuẩn nên không cần cài thêm thư viện ngoài hay tạo môi trường ảo.
+
+```sh
+git clone https://github.com/n23dccn062-ngoctien/INT1405-Lab01.git
+cd INT1405-Lab01
+```
+
+## 9. Hướng dẫn chạy chương trình
+
+| Thao tác | Windows | macOS và Linux |
 |---|---|---|
-| [1](screenshots/server.png) | Chỉ tại máy chủ, nhập `demo@` | 1 POST, HTTP 422 sau 606,80 ms |
-| [2](screenshots/local.png) | Giữ nguyên email, chuyển sang kết hợp | 0 POST, báo lỗi sau 0,20 ms |
-| [3](screenshots/valid.png) | Sửa thành `demo@example.org` | 1 POST, HTTP 201 sau 606,90 ms |
-| [4](screenshots/browser.png) | Gửi lại với `DEMO@example.org` | 1 POST, HTTP 409 sau 607,10 ms |
+| Khởi động máy chủ | `py app.py` | `python3 app.py` |
+| Chạy kiểm thử API | `py -m unittest -v` | `python3 -m unittest -v` |
+
+Mở trình duyệt tại [http://127.0.0.1:3000](http://127.0.0.1:3000) khi máy chủ đang chạy. Danh sách email lưu tạm trong bộ nhớ tiến trình và được xóa khi tắt bằng `Ctrl+C`.
+
+1. Nhập **Demo Student**, giữ mức trễ `600 ms`, chọn **Chỉ tại máy chủ** và gửi email `demo@` để quan sát độ trễ một lượt đi về.
+2. Giữ nguyên dữ liệu, chuyển sang **Trình duyệt và máy chủ** rồi gửi lại để thấy thông báo lỗi xuất hiện ngay mà không tốn POST.
+3. Bấm **Đo cả 5 mức trễ** để chương trình tự động chạy 50 lượt kiểm tra (5 cặp cho mỗi mức `0, 100, 600, 1000, 2000` ms) và lập bảng so sánh.
+
+## 10. Kết quả thực nghiệm
+
+### Thử nghiệm 4 bước ở mức trễ 600 ms (trên Microsoft Edge)
+
+| Bước | Thao tác | Kết quả quan sát |
+|---|---|---|
+| [Hình 1](screenshots/server.png) | Chỉ máy chủ, email `demo@` | 1 POST, HTTP `422` sau `606,80 ms` |
+| [Hình 2](screenshots/local.png) | Kết hợp, giữ nguyên `demo@` | 0 POST, báo lỗi sau `0,20 ms` (sớm hơn `606,60 ms`) |
+| [Hình 3](screenshots/valid.png) | Sửa thành `demo@example.org` | 1 POST, HTTP `201` sau `606,90 ms` |
+| [Hình 4](screenshots/browser.png) | Gửi lại `DEMO@example.org` | 1 POST, HTTP `409` sau `607,10 ms` (chỉ máy chủ biết trùng) |
 
 ![Nhật ký bốn lần đăng ký](screenshots/browser.png)
 
-Ở bước 2, em nhận được cùng thông báo lỗi sớm hơn **606,60 ms**. Đến bước 4, trình duyệt vẫn gửi yêu cầu vì chỉ máy chủ có danh sách email đã đăng ký.
+### Đo chênh lệch trên 5 mức trễ (50 lượt kiểm tra)
 
-## 5. Đo chênh lệch theo độ trễ
-
-Bấm **Đo cả 5 mức trễ** và chờ khoảng 20 giây. Em dùng cố định tên `Demo Student` và email sai `demo@`. Tại mỗi mức trễ, chương trình lặp 5 cặp thử, mỗi cặp thử máy chủ trước rồi đến chế độ kết hợp. Tổng cộng có 50 lần kiểm tra. Bộ đếm tăng tại chỗ gọi `fetch` với phương thức POST. Số liệu này tách riêng với nhật ký gửi thủ công.
-
-Em dùng `performance.now()` trên Edge để đo từ lúc bắt đầu kiểm tra đến khi có lỗi cục bộ hoặc đọc xong JSON. Thời gian trung bình bằng tổng 5 lần đo chia 5. Số trong ngoặc là nhỏ nhất – lớn nhất. Cột giảm được lấy trung bình máy chủ trừ trung bình kết hợp trước khi làm tròn. Đơn vị thời gian là ms.
-
-| Trễ thêm | Máy chủ | Kết hợp | Giảm được | POST máy chủ / kết hợp |
+| Trễ thêm (ms) | Máy chủ (ms) | Kết hợp (ms) | Giảm được (ms) | POST máy chủ / kết hợp |
 |---:|---:|---:|---:|---:|
 | 0 | 7,28 (5,10–10,80) | 0,06 (0,00–0,20) | 7,22 | 5 / 0 |
 | 100 | 110,50 (106,70–115,80) | 0,02 (0,00–0,10) | 110,48 | 5 / 0 |
@@ -107,36 +206,32 @@ Em dùng `performance.now()` trên Edge để đo từ lúc bắt đầu kiểm 
 
 ![Kết quả 50 lượt kiểm tra](screenshots/comparison.png)
 
-Trong lần chạy này, em đối chiếu số POST với các yêu cầu mà trình duyệt thực sự gửi. Tổng cộng có **25 POST ở chế độ máy chủ và 0 ở chế độ kết hợp**. Một số lần đo tại client hiện 0,00 ms do giới hạn độ phân giải của đồng hồ trình duyệt.
+Tổng số yêu cầu gửi đi là **25 POST ở chế độ máy chủ** và **0 POST ở chế độ kết hợp**. Một số lần đo tại client đạt `0,00 ms` do giới hạn độ phân giải đồng hồ `performance.now()` của trình duyệt.
 
-### Liên hệ với các giả định sai của Peter Deutsch
+## 11. Kiểm thử và xử lý ngoại lệ
 
-- **Latency is zero.** Ở mức trễ 600 ms, em nhận lỗi sớm hơn trung bình 606,66 ms vì tránh được một lượt đi về. Kiểm tra cục bộ giảm số lượt phải chờ. Độ trễ vật lý của mạng vẫn như cũ.
-- **Bandwidth is infinite.** Chặn 25 lần gửi sai cũng tránh truyền 25 thân yêu cầu JSON cùng phần đầu HTTP và các phản hồi. Thí nghiệm đếm yêu cầu, chưa đo số byte hay thông lượng.
-- **Transport cost is zero.** Ngay cả khi đặt trễ bằng 0, cách chỉ dùng máy chủ vẫn mất trung bình 7,28 ms, gồm tạo JSON, giao tiếp HTTP, xử lý và đọc phản hồi. Phép đo gộp các bước này nên chưa tách riêng chi phí mạng.
-
-Đây là mô phỏng trên localhost. Máy chủ dùng `time.sleep` một lần để cộng thời gian chờ cho cả lượt đi về. Số đo còn phụ thuộc vào trình duyệt và lịch chạy của hệ điều hành. Khi email đúng định dạng, cả hai chế độ đều phải gửi yêu cầu để máy chủ kiểm tra trùng.
-
-## 6. Kiểm tra khi bỏ qua biểu mẫu
-
-Trên macOS, mở thêm một Terminal khi máy chủ đang chạy và gửi email sai trực tiếp bằng lệnh sau.
+Kiểm tra gửi trực tiếp bằng `curl` (bỏ qua giao diện form):
 
 ```sh
 curl -i http://127.0.0.1:3000/api/register -H 'Content-Type: application/json' -d '{"name":"Demo","email":"bad","delay_ms":0}'
 ```
 
-Máy chủ trả HTTP 422 và `{"message":"Email sai định dạng."}`. Trong [test_lab.py](test_lab.py), em kiểm tra thêm các tình huống sau bằng HTTP trên một cổng riêng.
+Máy chủ trả HTTP `422` kèm `{"message":"Email sai định dạng."}`. Bộ [9 unit tests](test_lab.py) kiểm tra toàn bộ các trường hợp biên ([log kiểm thử](results/unit_tests.txt) · [Workflow macOS](.github/workflows/macos.yml)):
 
-| Đầu vào | Kết quả |
-|---|---|
-| Tên toàn khoảng trắng, email sai kiểu hoặc tên miền có hai dấu chấm liên tiếp | 422 |
-| JSON hỏng, dữ liệu dạng mảng, mức trễ âm hoặc boolean | 400 |
-| Thân yêu cầu vượt 8 KiB | 413 |
-| Gửi dạng text/plain | 415 |
-| Đăng ký hợp lệ rồi gửi lại với chữ hoa | 201 rồi 409 |
-| Thiếu họ tên hoặc email, tên quá 80 hoặc email quá 254 điểm mã | 422 |
-| Hai yêu cầu HTTP đồng thời cùng email | Một 201 và một 409 |
+| Mã | Nội dung kiểm thử | Mong đợi | Trạng thái |
+|---|---|---|---|
+| TC01 | Tên toàn khoảng trắng, email `demo@`, `None`, hai dấu chấm `..` | HTTP `422` | Đạt |
+| TC02 | JSON hỏng, kiểu mảng, `delay_ms` âm/boolean, thân > 8 KiB, `text/plain` | HTTP `400`, `413`, `415` | Đạt |
+| TC03 | Đăng ký hợp lệ rồi gửi lại bằng chữ hoa | HTTP `201` rồi `409` | Đạt |
+| TC04 | Thiếu `name` hoặc `email`, sai kiểu dữ liệu | HTTP `422` | Đạt |
+| TC05 | Biên độ dài tên (2–80 ký tự Unicode, ký tự khoảng trắng Unicode) | HTTP `422` hoặc `201` | Đạt |
+| TC06 | Biên độ dài email (254 ký tự, tên miền/local-part tiếng Việt có dấu) | HTTP `422` hoặc `201` | Đạt |
+| TC07 | Thân rỗng, UTF-8 hỏng, thân đúng 8192 byte | HTTP `400`, `201` | Đạt |
+| TC08 | Kiểu và tập giá trị hợp lệ của `delay_ms` (mặc định `600`) | HTTP `400`, `201` | Đạt |
+| TC09 | Hai luồng đồng thời (`Barrier`) gửi cùng một email qua 2 kết nối HTTP | Đúng một `201` và một `409` | Đạt |
 
-Em dùng `Barrier` để hai luồng cùng bắt đầu gửi qua hai kết nối HTTP riêng. Sau khi cả hai trả về, bài kiểm thử sắp xếp mã phản hồi rồi so với `[201, 409]`. Khóa bảo vệ thao tác kiểm tra và lưu trong một tiến trình máy chủ.
+*Lưu ý tương thích Windows:* Khi từ chối thân yêu cầu vượt 8192 byte (`413`) hoặc sai MIME (`415`), `app.py` đọc xả tối đa 65536 byte còn tồn trên socket trước khi đóng kết nối để tránh lỗi `ConnectionAbortedError (WinError 10053)` trên Windows.
 
-[Log 9 bài kiểm thử trên Python 3.12.7](results/unit_tests.txt) · [Cấu hình kiểm thử macOS](.github/workflows/macos.yml)
+## 12. Kết luận
+
+Việc chuyển kiểm tra định dạng sang JavaScript tại client giúp loại bỏ hoàn toàn các lượt gửi thừa cho đầu vào sai cú pháp, giảm thời gian chờ từ hơn `600 ms` (hoặc `2006 ms`) xuống gần `0 ms` và duy trì trải nghiệm thống nhất trên một giao diện duy nhất. Đồng thời, máy chủ vẫn giữ vai trò quyết định cuối cùng bằng việc kiểm tra độc lập mọi request và đồng bộ hóa kiểm tra trùng lặp bằng `threading.Lock`, tránh rủi ro người dùng giả mạo hoặc bỏ qua form phía client.
