@@ -1,0 +1,56 @@
+test_bad_input (test_lab.RegistrationTest.test_bad_input) ... 127.0.0.1 - - [31/Dec/2026 08:50:45] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:45] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:45] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:45] "POST /api/register HTTP/1.1" 422 -
+ok
+test_body_limits (test_lab.RegistrationTest.test_body_limits) ... 127.0.0.1 - - [31/Dec/2026 08:50:45] "POST /api/register HTTP/1.1" 400 -
+127.0.0.1 - - [31/Dec/2026 08:50:45] "POST /api/register HTTP/1.1" 400 -
+127.0.0.1 - - [31/Dec/2026 08:50:45] "POST /api/register HTTP/1.1" 400 -
+127.0.0.1 - - [31/Dec/2026 08:50:45] "POST /api/register HTTP/1.1" 201 -
+ok
+test_delay (test_lab.RegistrationTest.test_delay) ... 127.0.0.1 - - [31/Dec/2026 08:50:45] "POST /api/register HTTP/1.1" 400 -
+127.0.0.1 - - [31/Dec/2026 08:50:45] "POST /api/register HTTP/1.1" 400 -
+127.0.0.1 - - [31/Dec/2026 08:50:45] "POST /api/register HTTP/1.1" 400 -
+127.0.0.1 - - [31/Dec/2026 08:50:45] "POST /api/register HTTP/1.1" 400 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 201 -
+ok
+test_duplicate (test_lab.RegistrationTest.test_duplicate) ... 127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 201 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 409 -
+ok
+test_email_limits (test_lab.RegistrationTest.test_email_limits) ... 127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 201 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 201 -
+ok
+test_invalid_request (test_lab.RegistrationTest.test_invalid_request) ... 127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 400 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 400 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 400 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 400 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 413 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 415 -
+ok
+test_missing_fields (test_lab.RegistrationTest.test_missing_fields) ... 127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 422 -
+ok
+test_name_limits (test_lab.RegistrationTest.test_name_limits) ... 127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 422 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 201 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 201 -
+ok
+test_simultaneous_registration (test_lab.RegistrationTest.test_simultaneous_registration) ... 127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 201 -
+127.0.0.1 - - [31/Dec/2026 08:50:46] "POST /api/register HTTP/1.1" 409 -
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.484s
+
+OK

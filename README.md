@@ -71,7 +71,9 @@ Em dùng chung một form cho hai chế độ. Thuộc tính `novalidate` cho ph
 {"message":"Đăng ký thành công."}
 ```
 
-Tên dài 2–80 ký tự sau khi bỏ khoảng trắng hai đầu. Email tối đa 254 ký tự, có một dấu @, tên miền có ít nhất hai phần và không chứa khoảng trắng. Mức trễ nhận các số nguyên 0, 100, 600, 1000 hoặc 2000 ms. Khi thiếu trường này, máy chủ dùng 600 ms.
+Hai trường `name` và `email` đều bắt buộc và có kiểu chuỗi. Hai phía đếm theo điểm mã Unicode, nên một chữ có dấu viết bằng nhiều điểm mã có thể chiếm nhiều vị trí. Họ tên dài 2–80 sau khi bỏ khoảng trắng hai đầu theo quy tắc `str.strip()` của Python. Email dài tối đa 254, không chứa khoảng trắng, có đúng một dấu @ và phần miền có ít nhất một dấu chấm. Các phần phân cách bằng dấu chấm phải khác rỗng. Đây là kiểm tra sơ bộ. Địa chỉ có thể qua bước này dù hộp thư không tồn tại hoặc tên miền sai quy tắc DNS.
+
+Máy chủ nhận một đối tượng JSON UTF-8 tối đa 8192 byte. Phản hồi JSON luôn có trường `message`. Mức trễ nhận các số nguyên 0, 100, 600, 1000 hoặc 2000 ms. Khi thiếu trường này, máy chủ dùng 600 ms.
 
 ## 4. Các bước thử trên biểu mẫu
 
@@ -79,32 +81,40 @@ Khởi động máy chủ mới, nhập **Demo Student**, giữ mức trễ 600 
 
 | Bước | Thao tác | Kết quả đo trên Edge |
 |---|---|---|
-| [1](screenshots/server.png) | Chỉ tại máy chủ, nhập `demo@` | 1 POST, HTTP 422 sau 608,50 ms |
-| [2](screenshots/local.png) | Giữ nguyên email, chuyển sang kết hợp | 0 POST, báo lỗi sau 0,10 ms |
-| [3](screenshots/valid.png) | Sửa thành `demo@example.org` | 1 POST, HTTP 201 sau 604,00 ms |
-| [4](screenshots/browser.png) | Gửi lại với `DEMO@example.org` | 1 POST, HTTP 409 sau 605,40 ms |
+| [1](screenshots/server.png) | Chỉ tại máy chủ, nhập `demo@` | 1 POST, HTTP 422 sau 606,80 ms |
+| [2](screenshots/local.png) | Giữ nguyên email, chuyển sang kết hợp | 0 POST, báo lỗi sau 0,20 ms |
+| [3](screenshots/valid.png) | Sửa thành `demo@example.org` | 1 POST, HTTP 201 sau 606,90 ms |
+| [4](screenshots/browser.png) | Gửi lại với `DEMO@example.org` | 1 POST, HTTP 409 sau 607,10 ms |
 
 ![Nhật ký bốn lần đăng ký](screenshots/browser.png)
 
-Ở bước 2, em nhận được cùng thông báo lỗi sớm hơn **608,40 ms**. Đến bước 4, trình duyệt vẫn gửi yêu cầu vì chỉ máy chủ có danh sách email đã đăng ký.
+Ở bước 2, em nhận được cùng thông báo lỗi sớm hơn **606,60 ms**. Đến bước 4, trình duyệt vẫn gửi yêu cầu vì chỉ máy chủ có danh sách email đã đăng ký.
 
 ## 5. Đo chênh lệch theo độ trễ
 
-Bấm **Đo cả 5 mức trễ**. Nút này dùng riêng mẫu `Demo Student` và `demo@`. Ở mỗi mức, chương trình đo một lần chỉ dùng máy chủ rồi một lần kết hợp. Em lấy hiệu hai lần đọc `performance.now()` từ lúc bắt đầu xử lý đến lúc có thông báo cục bộ hoặc đọc xong JSON. Cột cuối bằng thời gian máy chủ trừ thời gian kết hợp.
+Bấm **Đo cả 5 mức trễ** và chờ khoảng 20 giây. Em dùng cố định tên `Demo Student` và email sai `demo@`. Tại mỗi mức trễ, chương trình lặp 5 cặp thử, mỗi cặp thử máy chủ trước rồi đến chế độ kết hợp. Tổng cộng có 50 lần kiểm tra. Bộ đếm tăng tại chỗ gọi `fetch` với phương thức POST. Số liệu này tách riêng với nhật ký gửi thủ công.
 
-| Trễ thêm (ms) | Chỉ máy chủ (ms) | Kết hợp (ms) | Giảm được (ms) |
-|---:|---:|---:|---:|
-| 0 | 7,30 | 0,20 | 7,10 |
-| 100 | 111,90 | 0,10 | 111,80 |
-| 600 | 605,00 | 0,00 | 605,00 |
-| 1000 | 1004,50 | 0,00 | 1004,50 |
-| 2000 | 2004,30 | 0,00 | 2004,30 |
+Em dùng `performance.now()` trên Edge để đo từ lúc bắt đầu kiểm tra đến khi có lỗi cục bộ hoặc đọc xong JSON. Thời gian trung bình bằng tổng 5 lần đo chia 5. Số trong ngoặc là nhỏ nhất – lớn nhất. Cột giảm được lấy trung bình máy chủ trừ trung bình kết hợp trước khi làm tròn. Đơn vị thời gian là ms.
 
-![Kết quả khi đo tự động trên localhost](screenshots/comparison.png)
+| Trễ thêm | Máy chủ | Kết hợp | Giảm được | POST máy chủ / kết hợp |
+|---:|---:|---:|---:|---:|
+| 0 | 7,28 (5,10–10,80) | 0,06 (0,00–0,20) | 7,22 | 5 / 0 |
+| 100 | 110,50 (106,70–115,80) | 0,02 (0,00–0,10) | 110,48 | 5 / 0 |
+| 600 | 606,68 (606,00–607,70) | 0,02 (0,00–0,10) | 606,66 | 5 / 0 |
+| 1000 | 1006,00 (1004,80–1007,10) | 0,02 (0,00–0,10) | 1005,98 | 5 / 0 |
+| 2000 | 2006,08 (2005,00–2008,10) | 0,02 (0,00–0,10) | 2006,06 | 5 / 0 |
 
-Năm lần thử sai tạo 5 POST ở chế độ chỉ dùng máy chủ và 0 POST ở chế độ kết hợp. Khi đặt trễ bằng 0, em vẫn phải chờ 7,30 ms để gửi, xử lý và nhận phản hồi. Các số 0,00 ms ở cột kết hợp xuất hiện khi phép đo quá ngắn so với độ phân giải đồng hồ trình duyệt.
+![Kết quả 50 lượt kiểm tra](screenshots/comparison.png)
 
-Giả định sai thể hiện rõ nhất là **Latency is zero**. Nếu em nhập sai ba lần rồi mới nhập đúng, cách thứ nhất cần bốn lượt trao đổi. Cách kết hợp chỉ cần gửi lần cuối nếu cả ba lỗi đều phát hiện được tại trình duyệt. RTT của đường truyền vẫn như cũ, số lượt phải chờ giảm đi. Thí nghiệm dùng `time.sleep` một lần trên localhost để mô phỏng tổng độ trễ đi về. Mỗi mức chỉ đo một cặp nên số liệu minh họa cho lần chạy này.
+Trong lần chạy này, em đối chiếu số POST với các yêu cầu mà trình duyệt thực sự gửi. Tổng cộng có **25 POST ở chế độ máy chủ và 0 ở chế độ kết hợp**. Một số lần đo tại client hiện 0,00 ms do giới hạn độ phân giải của đồng hồ trình duyệt.
+
+### Liên hệ với các giả định sai của Peter Deutsch
+
+- **Latency is zero.** Ở mức trễ 600 ms, em nhận lỗi sớm hơn trung bình 606,66 ms vì tránh được một lượt đi về. Kiểm tra cục bộ giảm số lượt phải chờ. Độ trễ vật lý của mạng vẫn như cũ.
+- **Bandwidth is infinite.** Chặn 25 lần gửi sai cũng tránh truyền 25 thân yêu cầu JSON cùng phần đầu HTTP và các phản hồi. Thí nghiệm đếm yêu cầu, chưa đo số byte hay thông lượng.
+- **Transport cost is zero.** Ngay cả khi đặt trễ bằng 0, cách chỉ dùng máy chủ vẫn mất trung bình 7,28 ms, gồm tạo JSON, giao tiếp HTTP, xử lý và đọc phản hồi. Phép đo gộp các bước này nên chưa tách riêng chi phí mạng.
+
+Đây là mô phỏng trên localhost. Máy chủ dùng `time.sleep` một lần để cộng thời gian chờ cho cả lượt đi về. Số đo còn phụ thuộc vào trình duyệt và lịch chạy của hệ điều hành. Khi email đúng định dạng, cả hai chế độ đều phải gửi yêu cầu để máy chủ kiểm tra trùng.
 
 ## 6. Kiểm tra khi bỏ qua biểu mẫu
 
@@ -123,3 +133,9 @@ Máy chủ trả HTTP 422 và `{"message":"Email sai định dạng."}`. Trong [
 | Thân yêu cầu vượt 8 KiB | 413 |
 | Gửi dạng text/plain | 415 |
 | Đăng ký hợp lệ rồi gửi lại với chữ hoa | 201 rồi 409 |
+| Thiếu họ tên hoặc email, tên quá 80 hoặc email quá 254 điểm mã | 422 |
+| Hai yêu cầu HTTP đồng thời cùng email | Một 201 và một 409 |
+
+Em dùng `Barrier` để hai luồng cùng bắt đầu gửi qua hai kết nối HTTP riêng. Sau khi cả hai trả về, bài kiểm thử sắp xếp mã phản hồi rồi so với `[201, 409]`. Khóa bảo vệ thao tác kiểm tra và lưu trong một tiến trình máy chủ.
+
+[Log 9 bài kiểm thử trên Python 3.12.7](results/unit_tests.txt) · [Cấu hình kiểm thử macOS](.github/workflows/macos.yml)

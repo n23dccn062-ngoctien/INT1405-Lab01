@@ -2,18 +2,22 @@ const find = selector => document.querySelector(selector);
 const compare = find('#compare');
 
 function validate({ name, email }) {
-  const length = Array.from(name.trim()).length;
+  // Python str.strip() dùng Unicode White_Space và bốn ký tự phân cách.
+  const trimmed = name.replace(/^[\p{White_Space}\u001c-\u001f]+|[\p{White_Space}\u001c-\u001f]+$/gu, '');
+  const length = Array.from(trimmed).length;
   if (length < 2 || length > 80) return 'Họ tên cần từ 2 đến 80 ký tự.';
-  if (Array.from(email).length > 254 || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email)) {
+  if (Array.from(email).length > 254 || /[\p{White_Space}\u001c-\u001f\ufeff]/u.test(email)
+      || !/^[^.@]+(?:\.[^.@]+)*@[^.@]+(?:\.[^.@]+)+$/.test(email)) {
     return 'Email sai định dạng.';
   }
 }
 
-async function measure(data, local) {
+async function measure(data, local, counter) {
   const start = performance.now();
   let message = local && validate(data);
   let status = null;
   if (!message) {
+    counter.posts++;
     const response = await fetch('/api/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -40,11 +44,12 @@ find('form').addEventListener('submit', async event => {
   output.className = '';
   output.textContent = 'Đang kiểm tra…';
   try {
-    const { message, status, time } = await measure(data, local);
+    const counter = { posts: 0 };
+    const { message, status, time } = await measure(data, local, counter);
     output.textContent = message;
     if (status === 201) output.className = 'success';
     const row = document.createElement('li');
-    const trace = status ? '1 POST · HTTP ' + status : '0 POST';
+    const trace = counter.posts + ' POST' + (status ? ' · HTTP ' + status : '');
     row.textContent = [local ? 'Kết hợp' : 'Máy chủ', data.delay_ms + ' ms trễ', trace, time.toFixed(2) + ' ms', message].join(' · ');
     find('ol').append(row);
   } catch {
@@ -54,25 +59,47 @@ find('form').addEventListener('submit', async event => {
   }
 });
 
+function showTimes(row, times) {
+  const mean = times.reduce((sum, time) => sum + time, 0) / times.length;
+  const cell = row.insertCell();
+  const range = document.createElement('small');
+  range.textContent = Math.min(...times).toFixed(2) + ' – ' + Math.max(...times).toFixed(2);
+  cell.append(mean.toFixed(2), document.createElement('br'), range);
+  return mean;
+}
+
 compare.addEventListener('click', async () => {
   const table = find('tbody');
   const summary = find('#summary');
   table.replaceChildren();
+  let serverTotal = 0;
+  let localTotal = 0;
   busy(true);
   try {
     for (const option of find('#delay').options) {
       const delay = Number(option.value);
       summary.textContent = 'Đang đo ở mức ' + delay + ' ms…';
       const sample = { name: 'Demo Student', email: 'demo@', delay_ms: delay };
-      const server = await measure(sample, false);
-      const local = await measure(sample, true);
-      if (server.status !== 422 || local.status !== null) throw new Error('Sai kết quả');
-      const row = table.insertRow();
-      for (const value of [delay, server.time.toFixed(2), local.time.toFixed(2), (server.time - local.time).toFixed(2)]) {
-        row.insertCell().textContent = value;
+      const server = { posts: 0, times: [] };
+      const local = { posts: 0, times: [] };
+      for (let i = 0; i < 5; i++) {
+        const remoteResult = await measure(sample, false, server);
+        const localResult = await measure(sample, true, local);
+        if (remoteResult.status !== 422 || localResult.status !== null ||
+            remoteResult.message !== localResult.message) throw new Error('Sai kết quả');
+        server.times.push(remoteResult.time);
+        local.times.push(localResult.time);
       }
+      const row = table.insertRow();
+      row.insertCell().textContent = delay;
+      const serverMean = showTimes(row, server.times);
+      const localMean = showTimes(row, local.times);
+      row.insertCell().textContent = (serverMean - localMean).toFixed(2);
+      row.insertCell().textContent = server.posts + ' / ' + local.posts;
+      serverTotal += server.posts;
+      localTotal += local.posts;
     }
-    summary.textContent = 'Đơn vị ms · Máy chủ gửi 5 POST, chế độ kết hợp gửi 0 POST.';
+    summary.textContent = 'Tổng POST · Máy chủ: ' + serverTotal + ' · Kết hợp: ' + localTotal;
   } catch {
     summary.textContent = 'Chưa đo xong. Kiểm tra máy chủ và thử lại.';
   } finally {

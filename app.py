@@ -11,7 +11,7 @@ FILES = {
     "/style.css": ("style.css", "text/css"),
     "/app.js": ("app.js", "text/javascript"),
 }
-EMAIL = re.compile(r"[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+")
+EMAIL = re.compile(r"[^.\s@\ufeff]+(?:\.[^.\s@\ufeff]+)*@[^.\s@\ufeff]+(?:\.[^.\s@\ufeff]+)+")
 DELAYS = (0, 100, 600, 1000, 2000)
 
 

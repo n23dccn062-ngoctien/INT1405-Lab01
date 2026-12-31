@@ -14,7 +14,7 @@
     <form novalidate>
       <fieldset>
         <label>Họ tên<input id="name" autocomplete="name" placeholder="Nhập họ tên"></label>
-        <label>Email<input id="email" type="email" placeholder="ten@example.org"></label>
+        <label>Email<input id="email" inputmode="email" autocomplete="email" placeholder="ten@example.org"></label>
         <label>Kiểm tra dữ liệu<select id="mode"><option value="server">Chỉ tại máy chủ</option><option value="local">Trình duyệt và máy chủ</option></select></label>
         <label>Độ trễ mô phỏng<select id="delay"><option value="0">0 ms</option><option value="100">100 ms</option><option selected value="600">600 ms</option><option value="1000">1.000 ms</option><option value="2000">2.000 ms</option></select></label>
         <button>Gửi đăng ký</button>
@@ -23,13 +23,14 @@
     </form>
     <section>
       <h2>So sánh thời gian báo lỗi</h2>
-      <p>Thử email <b>demo@</b> ở cả hai chế độ. Mỗi mức trễ được đo một lần cho từng chế độ.</p>
+      <p>Thử email <b>demo@</b> 5 lần mỗi chế độ ở từng mức trễ. Bảng ghi trung bình và khoảng nhỏ nhất – lớn nhất (ms).</p>
       <button id="compare">Đo cả 5 mức trễ</button>
       <div class="scroll"><table>
-        <thead><tr><th>Trễ thêm</th><th>Máy chủ</th><th>Kết hợp</th><th>Giảm được</th></tr></thead>
+        <thead><tr><th>Trễ thêm</th><th>Máy chủ</th><th>Kết hợp</th><th>Giảm được</th><th>POST¹</th></tr></thead>
         <tbody></tbody>
       </table></div>
-      <p id="summary" role="status">Đơn vị đo là mili giây (ms).</p>
+      <p>¹ Số POST theo thứ tự máy chủ / kết hợp.</p>
+      <p id="summary" role="status"></p>
     </section>
   </div>
   <section class="history"><h2>Nhật ký đăng ký</h2><ol></ol></section>
