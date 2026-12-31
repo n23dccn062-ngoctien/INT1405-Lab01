@@ -7,6 +7,7 @@
 | Học phần | INT1405 Hệ thống Phân tán · Nhóm 2 |
 | Sinh viên | Trần Ngọc Tiến · N23DCCN062 · D23CQCNPM01-N |
 | Email | n23dccn062@student.ptithcm.edu.vn |
+| Giảng viên | Lê Hà Thanh |
 
 **[Bài trả lời 4 câu hỏi cuối Lecture 01 (PDF)](Cau_hoi_Lecture01.pdf)**
 

@@ -43,14 +43,21 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path != "/api/register":
             return self.message(404, "Sai đường dẫn.")
-        if self.headers.get_content_type() != "application/json":
-            return self.message(415, "Yêu cầu application/json.")
         try:
             size = int(self.headers.get("Content-Length", "0"))
-            if size > 8192:
-                return self.message(413, "Dữ liệu quá lớn.")
-            if size <= 0:
-                return self.message(400, "Thiếu dữ liệu.")
+        except ValueError:
+            return self.message(400, "Thiếu dữ liệu.")
+        if self.headers.get_content_type() != "application/json":
+            if 0 < size <= 65536:
+                self.rfile.read(size)
+            return self.message(415, "Yêu cầu application/json.")
+        if size > 8192:
+            if size <= 65536:
+                self.rfile.read(size)
+            return self.message(413, "Dữ liệu quá lớn.")
+        if size <= 0:
+            return self.message(400, "Thiếu dữ liệu.")
+        try:
             data = json.loads(self.rfile.read(size).decode())
         except (ValueError, RecursionError):
             return self.message(400, "JSON sai cú pháp.")
